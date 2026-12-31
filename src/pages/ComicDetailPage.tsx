@@ -1,3 +1,4 @@
+import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import React from "react";
 import { useParams, Link } from "react-router-dom";
 import { comics } from "../data/comics";
@@ -8,7 +9,6 @@ import { Card, CardContent } from "../components/ui/card";
 import {
   ArrowLeft,
   ShoppingCart,
-  Star,
   Truck,
   Shield,
 } from "lucide-react";
@@ -28,9 +28,7 @@ export const ComicDetailPage = () => {
           <h1 className="text-2xl font-bold mb-4">
             Comic Not Found
           </h1>
-          <Link to="/products">
-            <Button>Back to Comics</Button>
-          </Link>
+          <Button asChild><Link to="/products">Back to Comics</Link></Button>
         </div>
       </div>
     );
@@ -70,27 +68,12 @@ export const ComicDetailPage = () => {
               <Badge className="mb-3 bg-blue-600 hover:bg-blue-700">
                 {comic.publisher}
               </Badge>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              <h1 className="text-3xl font-bold text-foreground mb-2">
                 {comic.title}
               </h1>
-              <p className="text-lg text-gray-600 mb-4">
+              <p className="text-lg text-muted-foreground mb-4">
                 {comic.author} • {comic.issue}
               </p>
-
-              {/* Rating */}
-              <div className="flex items-center mb-4">
-                <div className="flex text-yellow-400">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className="h-5 w-5 fill-current"
-                    />
-                  ))}
-                </div>
-                <span className="ml-2 text-gray-600">
-                  (4.8 out of 5)
-                </span>
-              </div>
 
               <div className="text-3xl font-bold text-green-600 mb-6">
                 ${comic.price}
@@ -102,7 +85,7 @@ export const ComicDetailPage = () => {
               <h3 className="font-semibold mb-3">
                 Description
               </h3>
-              <p className="text-gray-700 leading-relaxed">
+              <p className="text-foreground leading-relaxed">
                 {comic.description}
               </p>
             </div>
@@ -119,11 +102,11 @@ export const ComicDetailPage = () => {
               </Button>
 
               <div className="grid grid-cols-2 gap-4">
-                <div className="flex items-center text-sm text-gray-600">
+                <div className="flex items-center text-sm text-muted-foreground">
                   <Truck className="h-4 w-4 mr-2" />
                   Free shipping over $50
                 </div>
-                <div className="flex items-center text-sm text-gray-600">
+                <div className="flex items-center text-sm text-muted-foreground">
                   <Shield className="h-4 w-4 mr-2" />
                   Mint condition guaranteed
                 </div>
@@ -138,7 +121,7 @@ export const ComicDetailPage = () => {
                 </h3>
                 <dl className="space-y-2">
                   <div className="flex justify-between">
-                    <dt className="text-gray-600">
+                    <dt className="text-muted-foreground">
                       Publisher:
                     </dt>
                     <dd className="font-medium">
@@ -146,25 +129,25 @@ export const ComicDetailPage = () => {
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-gray-600">Author:</dt>
+                    <dt className="text-muted-foreground">Author:</dt>
                     <dd className="font-medium">
                       {comic.author}
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-gray-600">Issue:</dt>
+                    <dt className="text-muted-foreground">Issue:</dt>
                     <dd className="font-medium">
                       {comic.issue}
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-gray-600">
+                    <dt className="text-muted-foreground">
                       Condition:
                     </dt>
                     <dd className="font-medium">Mint</dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-gray-600">Format:</dt>
+                    <dt className="text-muted-foreground">Format:</dt>
                     <dd className="font-medium">
                       Physical Comic
                     </dd>
@@ -204,7 +187,7 @@ export const ComicDetailPage = () => {
                         <h3 className="font-semibold mb-1">
                           {relatedComic.title}
                         </h3>
-                        <p className="text-sm text-gray-600 mb-2">
+                        <p className="text-sm text-muted-foreground mb-2">
                           {relatedComic.author}
                         </p>
                         <p className="font-bold text-green-600">

@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useReducer, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useReducer, useState, ReactNode } from 'react';
+import { comics } from '../data/comics';
 
 interface Comic {
   id: number;
@@ -81,15 +82,48 @@ interface CartContextType {
   removeFromCart: (id: number) => void;
   updateQuantity: (id: number, quantity: number) => void;
   clearCart: () => void;
+  notice: string;
+  dismissNotice: () => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
-  const [state, dispatch] = useReducer(cartReducer, { items: [], total: 0 });
+  const [state, dispatch] = useReducer(cartReducer, undefined, (): CartState => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem('comic-central-cart') || '[]');
+      if (!Array.isArray(saved)) return { items: [], total: 0 };
+      const items: CartItem[] = [];
+      for (const entry of saved) {
+        const comic = comics.find(c => c.id === entry?.id);
+        if (comic && Number.isInteger(entry.quantity) && entry.quantity > 0 && entry.quantity <= 99 && !items.some(i => i.id === comic.id)) {
+          items.push({ ...comic, quantity: entry.quantity });
+        }
+      }
+      return { items, total: items.reduce((sum, item) => sum + item.price * item.quantity, 0) };
+    } catch { return { items: [], total: 0 }; }
+  });
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('comic-central-cart', JSON.stringify(state.items.map(({ id, quantity }) => ({ id, quantity }))));
+    } catch { /* The cart still works for this session. */ }
+  }, [state.items]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(''), 4000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   const addToCart = (comic: Comic) => {
+    if ((state.items.find(item => item.id === comic.id)?.quantity ?? 0) >= 99) {
+      setNotice('Maximum quantity reached for this comic.');
+      return;
+    }
     dispatch({ type: 'ADD_TO_CART', payload: comic });
+    setNotice(`${comic.title} added to your cart.`);
   };
 
   const removeFromCart = (id: number) => {
@@ -97,7 +131,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const updateQuantity = (id: number, quantity: number) => {
-    dispatch({ type: 'UPDATE_QUANTITY', payload: { id, quantity } });
+    dispatch({ type: 'UPDATE_QUANTITY', payload: { id, quantity: Math.min(99, Math.max(0, Math.floor(quantity))) } });
   };
 
   const clearCart = () => {
@@ -110,7 +144,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       addToCart,
       removeFromCart,
       updateQuantity,
-      clearCart
+      clearCart,
+      notice,
+      dismissNotice: () => setNotice('')
     }}>
       {children}
     </CartContext.Provider>

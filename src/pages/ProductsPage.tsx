@@ -5,11 +5,20 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Search, Filter } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 
 export const ProductsPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState('title');
-  const [filterPublisher, setFilterPublisher] = useState('all');
+  const [params, setParams] = useSearchParams();
+  const requestedPublisher = params.get('publisher');
+  const filterPublisher = comics.some(c => c.publisher === requestedPublisher) ? requestedPublisher! : 'all';
+  const setFilterPublisher = (publisher: string) => {
+    const next = new URLSearchParams(params);
+    if (publisher === 'all') next.delete('publisher');
+    else next.set('publisher', publisher);
+    setParams(next, { replace: true });
+  };
 
   const publishers = useMemo(() => {
     const allPublishers = comics.map(comic => comic.publisher);
@@ -62,6 +71,7 @@ export const ProductsPage = () => {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <Input
                 type="text"
+                aria-label="Search comics or authors"
                 placeholder="Search comics or authors..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -71,7 +81,7 @@ export const ProductsPage = () => {
 
             {/* Publisher Filter */}
             <Select value={filterPublisher} onValueChange={setFilterPublisher}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filter by publisher">
                 <Filter className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Filter by publisher" />
               </SelectTrigger>
@@ -86,7 +96,7 @@ export const ProductsPage = () => {
 
             {/* Sort */}
             <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Sort comics">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
               <SelectContent>

@@ -1,3 +1,4 @@
+import { ImageWithFallback } from './figma/ImageWithFallback';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Comic, useCart } from '../contexts/CartContext';
@@ -23,7 +24,7 @@ export const ComicCard: React.FC<ComicCardProps> = ({ comic }) => {
       <Link to={`/comic/${comic.id}`}>
         <CardContent className="p-0">
           <div className="relative overflow-hidden rounded-t-lg">
-            <img 
+            <ImageWithFallback 
               src={comic.image} 
               alt={comic.title}
               className="w-full h-80 object-cover group-hover:scale-105 transition-transform duration-200"
@@ -36,7 +37,7 @@ export const ComicCard: React.FC<ComicCardProps> = ({ comic }) => {
             <h3 className="font-semibold mb-1 group-hover:text-blue-600 transition-colors">
               {comic.title}
             </h3>
-            <p className="text-sm text-gray-600 mb-1">
+            <p className="text-sm text-muted-foreground mb-1">
               {comic.author} • {comic.issue}
             </p>
             <p className="text-lg font-bold text-green-600">

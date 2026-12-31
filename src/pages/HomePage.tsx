@@ -1,13 +1,27 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { comics } from '../data/comics';
 import { ComicCard } from '../components/ComicCard';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Star, Truck, Shield, CreditCard } from 'lucide-react';
+import { submitToStore, formError } from '../api';
 
 export const HomePage = () => {
   const featuredComics = comics.slice(0, 4);
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const subscribe = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      await submitToStore('newsletter', { email });
+      setMessage('You are subscribed to Comic Central updates.');
+      setEmail('');
+    } catch (error) { setMessage(formError(error)); }
+    finally { setBusy(false); }
+  };
 
   return (
     <div className="min-h-screen">
@@ -32,14 +46,10 @@ export const HomePage = () => {
               to the latest indie releases. Your next adventure awaits!
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/products">
-                <Button size="lg" className="bg-yellow-500 text-black hover:bg-yellow-600">
+              <Button asChild size="lg" className="bg-yellow-500 text-black hover:bg-yellow-600"><Link to="/products">
                   Browse Comics
-                </Button>
-              </Link>
-              <Button size="lg" variant="outline" className="text-black border-white hover:bg-white hover:text-black">
-                Learn More
-              </Button>
+                </Link></Button>
+              <Button asChild size="lg" variant="outline" className="text-black border-white hover:bg-white hover:text-black"><Link to="/about">Learn More</Link></Button>
             </div>
           </div>
         </div>
@@ -67,8 +77,8 @@ export const HomePage = () => {
               <div className="bg-purple-100 dark:bg-purple-900/30 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                 <CreditCard className="h-8 w-8 text-purple-600" />
               </div>
-              <h3 className="font-semibold mb-2 text-foreground">Secure Payment</h3>
-              <p className="text-muted-foreground">Safe and secure checkout process</p>
+              <h3 className="font-semibold mb-2 text-foreground">Order Processing</h3>
+              <p className="text-muted-foreground">Orders handled with care</p>
             </div>
             <div className="text-center">
               <div className="bg-yellow-100 dark:bg-yellow-900/30 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -99,11 +109,9 @@ export const HomePage = () => {
           </div>
           
           <div className="text-center">
-            <Link to="/products">
-              <Button size="lg">
+            <Button asChild size="lg"><Link to="/products">
                 View All Comics
-              </Button>
-            </Link>
+              </Link></Button>
           </div>
         </div>
       </section>
@@ -115,16 +123,21 @@ export const HomePage = () => {
           <p className="text-xl mb-8 text-muted-foreground">
             Get notified about new arrivals, special offers, and comic book news.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
+          <form onSubmit={subscribe} className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
             <input 
               type="email" 
+              aria-label="Newsletter email"
+              required
+              value={email}
+              onChange={e => { setEmail(e.target.value); setMessage(''); }}
               placeholder="Enter your email"
               className="flex-1 px-4 py-3 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
-            <Button className="bg-blue-600 text-white hover:bg-blue-700">
+            <Button type="submit" disabled={busy} className="bg-blue-600 text-white hover:bg-blue-700">
               Subscribe
             </Button>
-          </div>
+          </form>
+          {message && <p role="status" className="mt-4 text-muted-foreground">{message}</p>}
         </div>
       </section>
     </div>

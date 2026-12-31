@@ -1,3 +1,4 @@
+import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext';
@@ -26,12 +27,10 @@ export const CartPage = () => {
           <p className="text-muted-foreground mb-8">
             Looks like you haven't added any comics to your cart yet.
           </p>
-          <Link to="/products">
-            <Button size="lg">
+          <Button asChild size="lg"><Link to="/products">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Browse Comics
-            </Button>
-          </Link>
+            </Link></Button>
         </div>
       </div>
     );
@@ -49,12 +48,10 @@ export const CartPage = () => {
                 {state.items.reduce((sum, item) => sum + item.quantity, 0)} items in your cart
               </p>
             </div>
-            <Link to="/products">
-              <Button variant="outline">
+            <Button asChild variant="outline"><Link to="/products">
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Continue Shopping
-              </Button>
-            </Link>
+              </Link></Button>
           </div>
         </div>
       </div>
@@ -68,7 +65,7 @@ export const CartPage = () => {
                 <CardContent className="p-6">
                   <div className="flex items-start gap-4">
                     <Link to={`/comic/${item.id}`}>
-                      <img 
+                      <ImageWithFallback 
                         src={item.image} 
                         alt={item.title}
                         className="w-24 h-32 object-cover rounded-lg"
@@ -80,11 +77,11 @@ export const CartPage = () => {
                         <div>
                           <Link 
                             to={`/comic/${item.id}`}
-                            className="text-lg font-semibold text-gray-900 hover:text-blue-600"
+                            className="text-lg font-semibold text-foreground hover:text-blue-600"
                           >
                             {item.title}
                           </Link>
-                          <p className="text-gray-600">{item.author} • {item.issue}</p>
+                          <p className="text-muted-foreground">{item.author} • {item.issue}</p>
                           <Badge variant="secondary" className="mt-1">
                             {item.publisher}
                           </Badge>
@@ -92,6 +89,7 @@ export const CartPage = () => {
                         <Button 
                           variant="ghost" 
                           size="sm"
+                          aria-label={`Remove ${item.title}`}
                           onClick={() => removeFromCart(item.id)}
                           className="text-red-600 hover:text-red-800"
                         >
@@ -104,6 +102,7 @@ export const CartPage = () => {
                           <Button 
                             variant="outline" 
                             size="sm"
+                            aria-label={`Decrease quantity of ${item.title}`}
                             onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
                           >
                             <Minus className="h-4 w-4" />
@@ -112,6 +111,8 @@ export const CartPage = () => {
                           <Button 
                             variant="outline" 
                             size="sm"
+                            disabled={item.quantity >= 99}
+                            aria-label={`Increase quantity of ${item.title}`}
                             onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
                           >
                             <Plus className="h-4 w-4" />
@@ -122,7 +123,7 @@ export const CartPage = () => {
                           <p className="text-lg font-bold text-green-600">
                             ${(item.price * item.quantity).toFixed(2)}
                           </p>
-                          <p className="text-sm text-gray-500">
+                          <p className="text-sm text-muted-foreground">
                             ${item.price} each
                           </p>
                         </div>
@@ -184,13 +185,10 @@ export const CartPage = () => {
                   </p>
                 )}
                 
-                <Button className="w-full" size="lg">
-                  Proceed to Checkout
-                </Button>
+                <Button asChild className="w-full" size="lg"><Link to="/checkout">Proceed to Checkout</Link></Button>
                 
-                <div className="text-center text-sm text-gray-500">
-                  <p>Secure checkout powered by Stripe</p>
-                  <p>30-day return policy</p>
+                <div className="text-center text-sm text-muted-foreground">
+                  <p>Orders are processed manually</p>
                 </div>
               </CardContent>
             </Card>

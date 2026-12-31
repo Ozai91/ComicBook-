@@ -2,9 +2,11 @@
   import { defineConfig } from 'vite';
   import react from '@vitejs/plugin-react-swc';
   import path from 'path';
+import { storePlugin } from './server/store.mjs';
+import catalog from './src/data/catalog.json';
 
   export default defineConfig({
-    plugins: [react()],
+    plugins: [react(), storePlugin(catalog)],
     resolve: {
       extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
       alias: {
